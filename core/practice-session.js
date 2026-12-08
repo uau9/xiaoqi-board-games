@@ -1,7 +1,7 @@
-import {getGame} from './registry.js?v=0.3.0';
-import {sameMove} from './common.js?v=0.3.0';
-import {createProblemState} from './practice.js?v=0.3.0';
-import {goalResult} from './problem-solver.js?v=0.3.0';
+import {getGame} from './registry.js?v=0.4.0';
+import {sameMove} from './common.js?v=0.4.0';
+import {createProblemState} from './practice.js?v=0.4.0';
+import {goalResult} from './problem-solver.js?v=0.4.0';
 
 export function createPracticeSession(kind,problem){
   return{state:createProblemState(kind,problem),snapshots:[],moves:[],player:problem.goal.side,difficulty:'normal',remaining:problem.goal.maxPlies,withinGoal:false};

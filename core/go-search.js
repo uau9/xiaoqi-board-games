@@ -1,4 +1,4 @@
-import {go9,group,neighbors,score} from './go.js?v=0.3.0';
+import {go9,group,neighbors,score} from './go.js?v=0.4.0';
 
 function chains(state){
   const result=[],seen=new Set();

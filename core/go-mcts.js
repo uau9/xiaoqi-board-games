@@ -1,5 +1,5 @@
-import {go9,neighbors} from './go.js?v=0.3.0';
-import {trueEye} from './go-search.js?v=0.3.0';
+import {go9,neighbors} from './go.js?v=0.4.0';
+import {trueEye} from './go-search.js?v=0.4.0';
 
 const NEIGHBORS=Array.from({length:81},(_,i)=>neighbors(i,9));
 let hashSeed=0x752bac31;

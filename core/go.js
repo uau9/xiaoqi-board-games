@@ -1,4 +1,4 @@
-import {base,step,inside,result} from './common.js?v=0.3.0';
+import {base,step,inside,result} from './common.js?v=0.4.0';
 export function neighbors(i,size){const r=Math.floor(i/size),c=i%size;return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([rr,cc])=>inside(rr,cc,size)).map(([rr,cc])=>rr*size+cc);}
 export function group(board,at,size) {
   const side=board[at],stones=new Set([at]),liberties=new Set(),stack=[at];

@@ -5,46 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#214d43">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23214d43'/%3E%3Ctext x='20' y='28' text-anchor='middle' fill='%23fffbed' font-size='26'%3E憩%3C/text%3E%3C/svg%3E">
-  <title>小憩棋室 · 独立试玩</title>
-  <link rel="stylesheet" href="./styles.css?v=0.3.0">
+  <title>小憩棋室</title>
+  <link rel="stylesheet" href="./styles.css?v=0.4.0">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="小憩棋室首页"><span class="brand-mark" aria-hidden="true">憩</span><span>小憩棋室<small>一步一想，落子有光</small></span></a>
-    <span class="preview-badge"><i></i> 试玩 v0.3</span>
-  </header>
   <main>
-    <section class="intro"><p class="eyebrow">A LITTLE PAUSE, A GOOD MOVE</p><h1>下一步，慢慢想。</h1><p>和电脑下一盘，或从一道小残局开始。</p></section>
-    <nav class="game-nav" aria-label="选择棋种">
-      <button data-game="chess"><span class="nav-symbol">♞</span><span>国际象棋<small>看见每一步的可能</small></span><span class="nav-arrow">↗</span></button>
-      <button data-game="xiangqi"><span class="nav-symbol chinese">馬</span><span>中国象棋<small>楚河汉界，进退之间</small></span><span class="nav-arrow">↗</span></button>
-      <button data-game="gomoku"><span class="nav-symbol dots">●<b>○</b></span><span>五子棋<small>连成一线，轻松一局</small></span><span class="nav-arrow">↗</span></button>
-      <button data-game="go9"><span class="nav-symbol go-symbol">╋<b>●</b></span><span>九路围棋<small>小棋盘，也有大天地</small></span><span class="nav-arrow">↗</span></button>
-    </nav>
-    <div class="play-layout">
-      <section class="board-card" aria-label="对局区域">
-        <div class="board-heading"><div><p class="eyebrow" id="game-subtitle">CHESS / 01</p><h2 id="game-name">国际象棋</h2></div><div class="mode-tabs" id="mode-tabs"><button id="play-mode" aria-pressed="true">对弈</button><button id="puzzle-mode" aria-pressed="false">基础残局</button></div></div>
-        <div class="opponent"><span class="avatar">弈</span><span id="opponent-name">电脑 · 普通</span><span class="side-label" id="opponent-side">黑方</span><span class="thinking" id="thinking" hidden>思考中<span>···</span></span></div>
-        <p id="practice-feedback" class="practice-feedback" role="status" aria-live="polite" hidden></p>
-        <div class="board-wrap" id="board-wrap"><div id="board" role="group" aria-label="棋盘"></div></div>
-        <div class="player-row"><span class="avatar human">你</span><span id="player-name">你 · 白方</span><span id="move-counter">第 1 回合</span><button id="flip" class="quiet-button" title="翻转棋盘">⇅ 翻转</button></div>
-        <div class="status-box" role="status" aria-live="polite"><span class="status-dot"></span><p id="status">轮到你了，选择一枚棋子开始。</p></div>
-        <div class="primary-actions"><button id="undo" class="secondary">↶ 返回一步</button><button id="hint" class="secondary">◇ 给点提示</button><button id="new-game" class="primary">开始新局</button></div>
-        <div id="go-actions" class="go-actions" hidden><button id="pass" class="secondary">停一手</button><button id="resume" class="secondary" hidden>继续落子</button><button id="finish-score" class="primary" hidden>确认数子</button></div>
-        <p id="storage-status" class="storage-status">对局仅保存在这台设备</p>
-      </section>
-      <aside class="side-panel">
-        <section class="note-card"><p class="eyebrow">TAKE YOUR TIME</p><h3 id="guide-title">先看清，再落子。</h3><p id="guide-copy"></p><div id="guide-tags" class="guide-tags"></div><button id="rules-button" class="text-button">玩法与试玩边界 <span>↗</span></button></section>
-        <section class="history-card"><div class="section-heading"><h3 id="history-title">本局棋谱</h3><span id="history-count">0 步</span></div><div id="history" class="history-list"></div><div class="replay-controls"><button id="replay-prev" aria-label="回看上一步">←</button><span id="replay-position">当前棋局</span><button id="replay-next" aria-label="回看下一步">→</button><button id="replay-live">回到对局</button></div></section>
-        <section class="puzzle-card" id="puzzle-card"><span class="puzzle-icon">✧</span><p class="eyebrow">ONE SMALL CHALLENGE</p><h3 id="puzzle-card-title">从一步将杀开始</h3><p id="puzzle-card-copy">20 道王后与王车配合题，练习看清黑王的每条逃路。</p><button id="challenge-button" class="text-button">试一道残局 <span>→</span></button></section>
-      </aside>
-    </div>
-    <footer><span>小憩棋室 · 本地陪练</span><span>十三路围棋，稍后再见。</span></footer>
+    <section id="home-screen" class="home-screen">
+      <header class="home-header"><a class="brand" href="./" aria-label="小憩棋室首页"><span class="brand-mark" aria-hidden="true">憩</span><span>小憩棋室</span></a><span class="home-caption">一局棋，一刻闲</span></header>
+      <div class="home-intro"><span class="intro-line" aria-hidden="true"></span><h1>得闲，下一局。</h1><p>和电脑过几招，或解一道小残局。</p></div>
+      <button id="continue-game" class="continue-card" hidden><span><small>接着上次下</small><strong id="continue-label"></strong></span><span aria-hidden="true">继续 →</span></button>
+      <nav class="game-nav" aria-label="选择棋种"><button class="game-card chess" data-game="chess"><span class="card-art" aria-hidden="true"><svg viewBox="0 0 160 128"><pattern id="chess-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path fill="#9e866d" d="M0 0h20v20H0zM20 20h20v20H20z"/></pattern><rect x="24" y="8" width="112" height="112" rx="4" fill="#efe5ce"/><rect x="24" y="8" width="112" height="112" fill="url(#chess-grid)"/><text x="54" y="95" font-size="63" fill="#faf6e8" stroke="#314d43" stroke-width="1.5">♞</text></svg></span><span class="card-label"><span class="card-tag">对弈 · 残局</span><strong>国际象棋</strong><small>每一步，都有新可能</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+<button class="game-card xiangqi" data-game="xiangqi"><span class="card-art" aria-hidden="true"><svg viewBox="0 0 160 128"><g stroke="#b6a17e" stroke-width="1"><path d="M24 16H136M24 40H136M24 64H136M24 88H136M24 112H136M24 16V112M52 16V112M80 16V112M108 16V112M136 16V112M52 16L108 64M108 16L52 64"/></g><circle cx="80" cy="64" r="24" fill="#f4e6c9" stroke="#a24e39" stroke-width="2"/><text x="80" y="75" text-anchor="middle" font-size="30" fill="#a24e39" font-family="serif">馬</text></svg></span><span class="card-label"><span class="card-tag">对弈 · 残局</span><strong>中国象棋</strong><small>楚河汉界，进退之间</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+<button class="game-card gomoku" data-game="gomoku"><span class="card-art" aria-hidden="true"><svg viewBox="0 0 160 128"><g stroke="#b6a17e" stroke-width="1"><path d="M24 16H136M24 40H136M24 64H136M24 88H136M24 112H136M24 16V112M52 16V112M80 16V112M108 16V112M136 16V112"/></g><g fill="#29463c"><circle cx="52" cy="88" r="10"/><circle cx="80" cy="64" r="10"/><circle cx="108" cy="40" r="10"/></g><g fill="#fffdf4" stroke="#bcb29e"><circle cx="52" cy="64" r="10"/><circle cx="80" cy="40" r="10"/></g></svg></span><span class="card-label"><span class="card-tag">自由规则</span><strong>五子棋</strong><small>连成一线，轻松一局</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+<button class="game-card go9" data-game="go9"><span class="card-art" aria-hidden="true"><svg viewBox="0 0 160 128"><g stroke="#b6a17e" stroke-width="1"><path d="M24 16H136M24 40H136M24 64H136M24 88H136M24 112H136M24 16V112M52 16V112M80 16V112M108 16V112M136 16V112"/></g><g fill="#29463c"><circle cx="80" cy="40" r="10"/><circle cx="108" cy="64" r="10"/><circle cx="80" cy="88" r="10"/></g><g fill="#fffdf4" stroke="#bcb29e"><circle cx="52" cy="40" r="10"/><circle cx="52" cy="64" r="10"/><circle cx="80" cy="64" r="10"/></g></svg></span><span class="card-label"><span class="card-tag">对弈 · 死活题</span><strong>九路围棋</strong><small>方寸之间，黑白有趣</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+</nav>
+      <footer class="home-footer"><span>落子不急，慢慢想。</span><span>棋局自动保存在本机</span></footer>
+    </section>
+    <section id="play-screen" class="play-screen" hidden aria-label="对局">
+      <header class="play-header"><button id="back-home" class="icon-button" aria-label="返回棋室">‹ <span>棋室</span></button><div class="play-title"><h1 id="game-name">国际象棋</h1><p id="game-subtitle">人机对弈</p></div><button id="menu-button" class="icon-button" aria-label="打开对局菜单">•••</button></header>
+      <div class="table-layout">
+        <section class="board-card" aria-label="对局区域">
+          <div class="mode-tabs" id="mode-tabs"><button id="play-mode" aria-pressed="true">对弈</button><button id="puzzle-mode" aria-pressed="false">残局练习</button></div>
+          <div id="phase-banner" class="phase-banner" role="status" hidden><strong id="phase-title"></strong><p id="phase-copy"></p><button id="phase-detail" class="text-button">查看结果 →</button></div>
+          <div class="opponent"><span class="seat-dot opponent-dot" aria-hidden="true"></span><span id="opponent-name">电脑 · 普通</span><span class="side-label" id="opponent-side">黑方</span><span class="thinking" id="thinking" hidden>思考中…</span><span id="turn-badge" class="turn-badge">轮到你</span></div>
+          <p id="practice-feedback" class="practice-feedback" role="status" aria-live="polite" hidden></p>
+          <div class="board-wrap" id="board-wrap"><div id="board" role="group" aria-label="棋盘"></div></div>
+          <div class="player-row"><span class="seat-dot human-dot" aria-hidden="true"></span><span id="player-name">你 · 白方</span><span id="move-counter">第 1 回合</span><button id="history-button" class="quiet-button">棋谱 ↗</button></div>
+          <div id="replay-bar" class="replay-controls" hidden><button id="replay-prev" aria-label="回看上一步">←</button><span id="replay-position">当前棋局</span><button id="replay-next" aria-label="回看下一步">→</button><button id="replay-live">回到对局</button></div>
+          <div class="status-box" role="status" aria-live="polite"><span class="status-dot"></span><p id="status">轮到你了，选择一枚棋子开始。</p></div>
+          <div class="primary-actions"><button id="undo" class="secondary">↶ 悔棋</button><button id="hint" class="secondary">◇ 提示</button><button id="new-game" class="primary">新一局</button></div>
+          <div id="go-actions" class="go-actions" hidden><button id="pass" class="secondary">停一手</button><button id="resume" class="secondary" hidden>继续落子</button><button id="finish-score" class="primary" hidden>确认数子</button></div>
+          <p id="storage-status" class="storage-status error" role="alert" hidden></p>
+        </section>
+      </div>
+    </section>
   </main>
-  <dialog id="start-dialog"><form method="dialog"><p class="eyebrow">A FRESH BOARD</p><h2>开始一盘新棋</h2><p class="dialog-copy">替换当前棋种的对局记录，其他棋种的进度会保留。</p><label>你执哪一方<select id="side-select"></select></label><label>电脑难度<select id="difficulty-select"><option value="easy">入门 · 少想几步</option><option value="normal">普通 · 多想一会儿</option></select></label><div class="dialog-actions"><button value="cancel" class="secondary">继续原局</button><button value="start" class="primary">开始新局</button></div></form></dialog>
-  <dialog id="rules-dialog"><form method="dialog"><p class="eyebrow">BEFORE YOUR NEXT MOVE</p><h2 id="rules-title"></h2><div id="rules-copy" class="rules-copy"></div><div class="dialog-actions"><button class="primary">知道了</button></div></form></dialog>
-  <dialog id="promotion-dialog"><form method="dialog"><p class="eyebrow">PROMOTION</p><h2>兵要升变为什么？</h2><div class="promotion-options"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div><button value="cancel" class="quiet-button">暂不落子</button></form></dialog>
+  <dialog id="menu-dialog"><form method="dialog"><div class="dialog-heading"><h2>对局菜单</h2><button class="close-button" aria-label="关闭菜单">×</button></div><div class="menu-list"><button id="rules-button" type="button">玩法说明 <span>↗</span></button><button id="menu-history" type="button">查看棋谱 <span>↗</span></button><button id="flip" type="button">翻转棋盘 <span>⇅</span></button><button id="menu-home" type="button">返回棋室 <span>←</span></button></div><p class="menu-footnote">棋局仅保存在本机；各棋种的进度独立保留。</p><section id="puzzle-card" class="puzzle-card"><h3 id="puzzle-card-title"></h3><p id="puzzle-card-copy"></p><button id="challenge-button" class="text-button" type="button">试一道残局 <span>→</span></button></section></form></dialog>
+  <dialog id="history-dialog"><form method="dialog"><div class="dialog-heading"><h2 id="history-title">本局棋谱</h2><button class="close-button" aria-label="关闭棋谱">×</button></div><span id="history-count" class="history-count">0 步</span><div id="history" class="history-list"></div><div class="dialog-actions"><button id="review-start" type="button" class="secondary">回看棋局</button><button class="primary">返回棋盘</button></div></form></dialog>
+  <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title" aria-describedby="result-copy"><form method="dialog"><span id="result-symbol" class="result-symbol" aria-hidden="true">◎</span><p id="result-eyebrow" class="result-eyebrow">本局已结束</p><h2 id="result-title"></h2><p id="result-copy" class="result-copy"></p><p id="result-assurance" class="result-assurance"></p><div class="result-actions"><button id="result-primary" type="button" class="primary">再来一局</button><button id="result-secondary" class="secondary">查看棋盘</button><button id="result-home" type="button" class="quiet-button">返回棋室</button></div></form></dialog>
+  <dialog id="start-dialog"><form method="dialog"><h2>开始一盘新棋</h2><p class="dialog-copy">将替换这盘棋的记录，其他棋种的进度会保留。</p><label>你执哪一方<select id="side-select"></select></label><label>电脑难度<select id="difficulty-select"><option value="easy">入门</option><option value="normal">普通</option></select></label><div class="dialog-actions"><button value="cancel" class="secondary">继续原局</button><button value="start" class="primary">开始新局</button></div></form></dialog>
+  <dialog id="rules-dialog"><form method="dialog"><div class="dialog-heading"><h2 id="rules-title"></h2><button class="close-button" aria-label="关闭说明">×</button></div><div id="rules-copy" class="rules-copy"></div><div class="dialog-actions"><button class="primary">知道了</button></div></form></dialog>
+  <dialog id="promotion-dialog"><form method="dialog"><h2>兵要升变为什么？</h2><div class="promotion-options"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div><button value="cancel" class="quiet-button">暂不落子</button></form></dialog>
   <noscript>需要启用 JavaScript 才能下棋。</noscript>
-  <script type="module" src="./app.js?v=0.3.0"></script>
+  <script type="module" src="./app.js?v=0.4.0"></script>
 </body>
 </html>

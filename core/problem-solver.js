@@ -1,7 +1,7 @@
-import {getGame} from './registry.js?v=0.3.0';
-import {sameMove,result} from './common.js?v=0.3.0';
-import {group} from './go.js?v=0.3.0';
-import {hasTwoEyes,rankMove} from './go-search.js?v=0.3.0';
+import {getGame} from './registry.js?v=0.4.0';
+import {sameMove,result} from './common.js?v=0.4.0';
+import {group} from './go.js?v=0.4.0';
+import {hasTwoEyes,rankMove} from './go-search.js?v=0.4.0';
 
 export function goalResult(kind,state,goal){
   if(kind!=='go9')return getGame(kind).outcome(state);

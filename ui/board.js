@@ -1,7 +1,7 @@
-import {pieceSVG,chessNames,xiangqiNames} from './pieces.js?v=0.3.0';
-import {sideOf} from '../core/common.js?v=0.3.0';
-import {chess} from '../core/chess.js?v=0.3.0';
-import {bindRelease} from './input.js?v=0.3.0';
+import {pieceSVG,chessNames,xiangqiNames} from './pieces.js?v=0.4.0';
+import {sideOf} from '../core/common.js?v=0.4.0';
+import {chess} from '../core/chess.js?v=0.4.0';
+import {bindRelease} from './input.js?v=0.4.0';
 const point=(i,rows,cols)=>({x:5+(i%cols)*90/(cols-1),y:5+Math.floor(i/cols)*90/(rows-1)});
 export function renderBoard(container,game,state,{selected=-1,legal=[],hint=null,flipped=false,onSquare,readOnly=false}={}) {
   const chessBoard=game.id==='chess',{rows,cols}=game;

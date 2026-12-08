@@ -1,6 +1,6 @@
-import {getGame} from './registry.js?v=0.3.0';
-import {chooseGoMove} from './go-search.js?v=0.3.0';
-import {chooseGoMcts} from './go-mcts.js?v=0.3.0';
+import {getGame} from './registry.js?v=0.4.0';
+import {chooseGoMove} from './go-search.js?v=0.4.0';
+import {chooseGoMcts} from './go-mcts.js?v=0.4.0';
 export function chooseMove(kind,state,options={}) {
   const game=getGame(kind),difficulty=options.difficulty||'normal';
   const started=Date.now(),budget=options.timeMs??(difficulty==='easy'?250:1000),deadline=started+budget;

@@ -1,4 +1,4 @@
-import { base, step, inside, sideOf, result } from './common.js?v=0.3.0';
+import { base, step, inside, sideOf, result } from './common.js?v=0.4.0';
 const VALUES={k:0,r:900,c:450,n:400,a:200,b:200,p:100};
 const ORTHO=[[-1,0],[1,0],[0,-1],[0,1]];
 const DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]];
