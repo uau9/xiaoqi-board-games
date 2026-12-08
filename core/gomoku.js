@@ -1,4 +1,4 @@
-import { base,step,inside,result } from './common.js';
+import { base,step,inside,result } from './common.js?v=0.2.0';
 const SIZE=15,DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 export function lineLength(s,at,side,dr,dc) {
   const r=Math.floor(at/SIZE),c=at%SIZE;let n=1;

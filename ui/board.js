@@ -1,6 +1,7 @@
-import {pieceSVG,chessNames,xiangqiNames} from './pieces.js';
-import {sideOf} from '../core/common.js';
-import {chess} from '../core/chess.js';
+import {pieceSVG,chessNames,xiangqiNames} from './pieces.js?v=0.2.0';
+import {sideOf} from '../core/common.js?v=0.2.0';
+import {chess} from '../core/chess.js?v=0.2.0';
+import {bindRelease} from './input.js?v=0.2.0';
 const point=(i,rows,cols)=>({x:5+(i%cols)*90/(cols-1),y:5+Math.floor(i/cols)*90/(rows-1)});
 export function renderBoard(container,game,state,{selected=-1,legal=[],hint=null,flipped=false,onSquare,readOnly=false}={}) {
   const chessBoard=game.id==='chess',{rows,cols}=game;
@@ -31,7 +32,7 @@ export function renderBoard(container,game,state,{selected=-1,legal=[],hint=null
     else if(game.id==='xiangqi'){label=`${Math.floor(at/9)+1}行${at%9+1}路 ${piece?xiangqiNames[piece]:'空位'}`;if(piece)button.innerHTML=`<span class="xq-piece ${sideOf(piece)===1?'red':'black'}">${xiangqiNames[piece]}</span>`;}
     else{label=game.describe({to:at})+(piece?(piece===1?' 黑子':' 白子'):' 空位');if(piece)button.innerHTML=`<span class="stone ${piece===1?'black':'white'}"></span>`;}
     button.setAttribute('aria-label',label);button.setAttribute('aria-disabled',readOnly?'true':'false');
-    button.onclick=()=>{if(!readOnly)onSquare(at);};
+    bindRelease(button,()=>{if(!readOnly)onSquare(at);});
     button.onkeydown=event=>{const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[event.key];if(delta===undefined)return;event.preventDefault();const next=display+delta;if(next>=0&&next<rows*cols&&!(Math.abs(delta)===1&&Math.floor(next/cols)!==r)){const target=flipped?rows*cols-1-next:next;container.querySelector(`[data-index="${target}"]`)?.focus();}};
     container.append(button);
   }

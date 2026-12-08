@@ -1,4 +1,4 @@
-import {chess} from './chess.js';
+import {chess} from './chess.js?v=0.2.0';
 
 // A mate certificate quantifies over every legal defence; evaluations are not proofs.
 export function mateMoves(state,attacker,remaining,cache=new Map()) {

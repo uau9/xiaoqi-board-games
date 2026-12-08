@@ -1,4 +1,4 @@
-import { base, step, inside, sideOf, result } from './common.js';
+import { base, step, inside, sideOf, result } from './common.js?v=0.2.0';
 const VALUES={k:0,r:900,c:450,n:400,a:200,b:200,p:100};
 const ORTHO=[[-1,0],[1,0],[0,-1],[0,1]];
 const DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]];
@@ -80,6 +80,13 @@ export function create() {
   for(let c=0;c<9;c+=2){board[27+c]='p';board[54+c]='P';}
   const s=base('xiangqi',board,{quiet:0,history:[],checks:[]});s.history=[key(s)];return s;
 }
+export function fromFEN(fen){
+  const [layout,turn='w']=fen.split(/\s+/),rows=layout.split('/'),board=[];
+  if(rows.length!==10)throw new Error('象棋FEN应有十行');
+  for(const row of rows){const before=board.length;for(const char of row){if(/[1-9]/.test(char))board.push(...Array(Number(char)).fill(''));else if(/[rnbakcpRNBAKCPheHE]/.test(char))board.push(({h:'n',H:'N',e:'b',E:'B'})[char]||char);else throw new Error('未知象棋棋子');}if(board.length-before!==9)throw new Error('象棋FEN每行应有九路');}
+  if(board.filter(x=>x==='K').length!==1||board.filter(x=>x==='k').length!==1)throw new Error('象棋局面缺少将帅');
+  const s=base('xiangqi',board,{turn:turn==='b'?-1:1,quiet:0,history:[],checks:[]});s.history=[key(s)];return s;
+}
 export function evaluate(s,side) {
   let score=0;
   for(let i=0;i<90;i++) {
@@ -89,6 +96,6 @@ export function evaluate(s,side) {
   }
   return side*score;
 }
-export const xiangqi={id:'xiangqi',name:'中国象棋',rows:10,cols:9,sides:['红方','黑方'],create,legalMoves,apply,outcome,evaluate,key,inCheck,
+export const xiangqi={id:'xiangqi',name:'中国象棋',rows:10,cols:9,sides:['红方','黑方'],create,fromFEN,legalMoves,apply,outcome,evaluate,key,inCheck,
   describe:m=>`${Math.floor(m.from/9)+1}行${m.from%9+1}路 → ${Math.floor(m.to/9)+1}行${m.to%9+1}路`,
   order:(s,m)=>(VALUES[s.board[m.to]?.toLowerCase()]||0)*10-(VALUES[s.board[m.from]?.toLowerCase()]||0)};

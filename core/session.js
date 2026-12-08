@@ -1,5 +1,5 @@
-import {clone,sameMove,VERSION} from './common.js';
-import {getGame} from './registry.js';
+import {clone,sameMove,VERSION} from './common.js?v=0.2.0';
+import {getGame} from './registry.js?v=0.2.0';
 
 export const SESSION_SCHEMA='xiaoqi.board-session.v1';
 export function createSession(kind='chess',config={}) {

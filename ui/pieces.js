@@ -7,7 +7,7 @@ const shapes={
   k:'M27 4h6v6h6v6h-6v7h-6v-7h-6v-6h6Z M20 22c-13-5-15 12-3 17l5 4h16l5-4c12-5 10-22-3-17l-10 8Z M19 44h22v5H19Z M14 50h32v5H14Z'
 };
 export function pieceSVG(piece){
-  const white=piece===piece.toUpperCase(),type=piece.toLowerCase(),fill=white?'#fffbed':'#263e34',stroke=white?'#354a3c':'#e5e8d2';
+  const white=piece===piece.toUpperCase(),type=piece.toLowerCase(),fill=white?'#fffdf6':'#171b1f',stroke=white?'#202427':'#eee8db';
   const details=type==='n'?`<circle cx="29" cy="16" r="2" fill="${stroke}"/>`:type==='b'?`<path d="m32 17-6 10" stroke="${stroke}" stroke-width="2.4"/>`:type==='q'?`<g fill="${fill}" stroke="${stroke}" stroke-width="1.7"><circle cx="12" cy="16" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="48" cy="16" r="3"/></g>`:'';
   return `<svg class="piece-svg" viewBox="0 0 60 60" aria-hidden="true"><path d="${shapes[type]}" fill="${fill}" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>${details}</svg>`;
 }

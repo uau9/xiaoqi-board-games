@@ -1,4 +1,4 @@
-import { base, step, inside, sideOf, result } from './common.js';
+import { base, step, inside, sideOf, result } from './common.js?v=0.2.0';
 
 const KNIGHT = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 const DIAGONAL = [[-1,-1],[-1,1],[1,-1],[1,1]];
