@@ -1,4 +1,4 @@
-import {go9,group,neighbors,score} from './go.js?v=0.2.0';
+import {go9,group,neighbors,score} from './go.js?v=0.3.0';
 
 function chains(state){
   const result=[],seen=new Set();
@@ -20,6 +20,7 @@ export function hasTwoEyes(state,target){
   const at=target.find(i=>state.board[i]===state.board[target[0]]&&state.board[i]);
   if(at===undefined)return false;
   const owner=state.board[at],chain=group(state.board,at,state.size),members=new Set(chain.stones);
+  if(!target.every(i=>members.has(i)))return false;
   return chain.liberties.filter(i=>trueEye(state.board,i,owner,state.size)&&neighbors(i,state.size).every(n=>members.has(n))).length>=2;
 }
 export function positionValue(state,side){

@@ -1,11 +1,11 @@
-import {games,getGame} from './core/registry.js?v=0.2.0';
-import {createController} from './core/session.js?v=0.2.0';
-import {sideOf} from './core/common.js?v=0.2.0';
-import {browserStorage,createBrowserAI,createBrowserProblemSolver} from './adapters/browser.js?v=0.2.0';
-import {renderBoard} from './ui/board.js?v=0.2.0';
-import {problemSets,createProblemState} from './core/practice.js?v=0.2.0';
-import {goalResult} from './core/problem-solver.js?v=0.2.0';
-import {createMovePacer} from './ui/pacing.js?v=0.2.0';
+import {games,getGame} from './core/registry.js?v=0.3.0';
+import {createController} from './core/session.js?v=0.3.0';
+import {sideOf} from './core/common.js?v=0.3.0';
+import {browserStorage,createBrowserAI,createBrowserProblemSolver} from './adapters/browser.js?v=0.3.0';
+import {renderBoard} from './ui/board.js?v=0.3.0';
+import {problemSets,normalizeProblemId} from './core/practice.js?v=0.3.0';
+import {createPracticeSession,playPracticeMove} from './core/practice-session.js?v=0.3.0';
+import {createMovePacer} from './ui/pacing.js?v=0.3.0';
 
 const $=id=>document.getElementById(id);
 const guides={
@@ -18,10 +18,11 @@ const controllers=new Map();
 const pacer=createMovePacer();
 let kind=games[new URL(location.href).searchParams.get('game')]?new URL(location.href).searchParams.get('game'):'chess';
 let mode='play',selected=-1,hint=null,note='',flipped=false,busy=false,job=null,replay=-1,puzzleIndex=0,puzzle=null,pendingProof=null;
+let practiceFeedback='';
 const problems=()=>problemSets[kind]||[];
 const currentProblem=()=>problems()[puzzleIndex];
 let completed=[];
-try{const value=JSON.parse(localStorage.getItem('xiaoqi.board-lab.v1.puzzles')||'[]');if(Array.isArray(value))completed=value.filter(x=>Object.values(problemSets).flat().some(p=>p.id===x));}catch{}
+try{const value=JSON.parse(localStorage.getItem('xiaoqi.board-lab.v1.puzzles')||'[]');if(Array.isArray(value))completed=[...new Set(value.map(normalizeProblemId))].filter(x=>Object.values(problemSets).flat().some(p=>p.id===x));}catch{}
 function emitHost(event){window.dispatchEvent(new CustomEvent('xiaoqi-board-event',{detail:event}));}
 function controller(){if(!controllers.has(kind))controllers.set(kind,createController({kind,storage:browserStorage,onEvent:emitHost}));return controllers.get(kind);}
 function live(){return mode==='puzzle'?puzzle:controller().snapshot;}
@@ -37,10 +38,13 @@ const ai=createBrowserAI(result=>{
 },error=>{busy=false;job=null;note=error+'。点“继续计算”重试。';render();});
 const solver=createBrowserProblemSolver(answer=>{
   const pending=pendingProof;pendingProof=null;busy=false;job=null;if(!pending)return;
-  if(answer.status!=='solved'){note=answer.status==='refuted'?'计算发现这步不能完成本题目标，请换一种思路。':`本次计算在 ${answer.elapsedMs} 毫秒内尚未证明${pending.type==='hint'?'解法':'这步成立'}，不代表一定走错。`;selected=-1;hint=null;render();return;}
-  if(pending.type==='hint'){hint=answer.move;note=`代码计算建议 ${getGame(kind).describe(hint)}。已核对限定步数内的所有合法防守，未读取参考答案。`;render();}
-  else applyPracticeMove(pending.move);
-},error=>{pendingProof=null;busy=false;job=null;note=error;render();});
+  if(pending.type==='move'){
+    practiceFeedback=answer.status==='solved'?'已落子；代码已证明限步目标仍可完成。':answer.status==='refuted'?'已落子；计算发现对方有反击，继续推演观察。':'已落子；本次尚未证明限步将杀，可继续推演。';
+    render();schedulePuzzleReply();return;
+  }
+  if(answer.status!=='solved'){note=answer.status==='refuted'?'计算发现当前局面不能完成本题目标，可继续推演或重新尝试。':`本次计算在 ${answer.elapsedMs} 毫秒内尚未证明解法，可继续推演。`;practiceFeedback=note;selected=-1;hint=null;render();return;}
+  if(pending.type==='hint'){hint=answer.move;note=`代码计算建议 ${getGame(kind).describe(hint)}。已核对限定步数内的所有合法防守。`;practiceFeedback=note;render();}
+},error=>{pendingProof=null;busy=false;job=null;note=error;practiceFeedback=error;render();if(mode==='puzzle'&&puzzle.state.turn!==puzzle.player)schedulePuzzleReply();});
 function maybeAI(){
   if(replay>=0||busy)return;
   if(mode==='puzzle'){schedulePuzzleReply();return;}
@@ -49,19 +53,24 @@ function maybeAI(){
   busy=true;job='move';pacer.begin();render();ai.request(kind,session.state,{difficulty:session.difficulty});
 }
 function switchGame(id){stop();kind=id;mode='play';resetView();flipped=controller().snapshot.player===-1;const url=new URL(location.href);url.searchParams.set('game',kind);url.searchParams.delete('puzzle');history.replaceState(null,'',url);render();maybeAI();}
-function startPuzzle(index){if(!problems().length)return;stop();mode='puzzle';puzzleIndex=(index+problems().length)%problems().length;const problem=currentProblem();puzzle={state:createProblemState(kind,problem),snapshots:[],moves:[],player:problem.goal.side,difficulty:'normal',remaining:problem.goal.maxPlies};resetView();flipped=false;render();}
+function startPuzzle(index){if(!problems().length)return;stop();mode='puzzle';puzzleIndex=(index+problems().length)%problems().length;puzzle=createPracticeSession(kind,currentProblem());practiceFeedback='合法走法会立即落子；代码核查不限制你推演。';resetView();flipped=false;render();}
 function acceptPuzzleMove(move){
-  busy=true;job='prove';pendingProof={type:'move',move};render();solver.request(kind,puzzle.state,currentProblem().goal,{maxPlies:puzzle.remaining,rootMove:move,timeMs:1500});
+  const before=puzzle.state,remaining=puzzle.remaining;
+  applyPracticeMove(move,false);
+  if(puzzle.state.result)return;
+  busy=true;job='prove';pendingProof={type:'move'};practiceFeedback='已落子，正在核查后续；这不是电脑应手。';render();solver.request(kind,before,currentProblem().goal,{maxPlies:remaining,rootMove:move,timeMs:1500});
 }
-function applyPracticeMove(move){
-  const game=getGame(kind),state=game.apply(puzzle.state,move);state.result=goalResult(kind,state,currentProblem().goal);
-  puzzle={...puzzle,state,moves:[...puzzle.moves,move],snapshots:[...puzzle.snapshots,puzzle.state],remaining:puzzle.remaining-1};resetView();
+function applyPracticeMove(move,respond=true){
+  puzzle=playPracticeMove(kind,puzzle,currentProblem(),move);const state=puzzle.state;resetView();
   if(state.result?.winner===puzzle.player){
+    if(!puzzle.withinGoal){note=`已完成目标，但超过题目参考步数，未计入限步完成。${state.result.reason}。`;practiceFeedback=note;render();return;}
     const id=currentProblem().id;if(!completed.includes(id))completed.push(id);
     try{localStorage.setItem('xiaoqi.board-lab.v1.puzzles',JSON.stringify(completed));note=`解开了！${state.result.reason}。`;}catch{note='解开了！练习进度未能保存，请勿关闭页面。';}
+    practiceFeedback=note;
     render();return;
   }
-  render();schedulePuzzleReply();
+  if(state.result){practiceFeedback=`${state.result.winner===0?'和棋':sideName(state.result.winner)+'获胜'} · ${state.result.reason}。可以重新尝试。`;note=practiceFeedback;}
+  render();if(respond)schedulePuzzleReply();
 }
 function schedulePuzzleReply(){
   if(mode!=='puzzle'||busy||puzzle.state.turn===puzzle.player||puzzle.state.result)return;
@@ -91,7 +100,7 @@ function statusText(session,state){
   if(state.result)return state.result.winner===0?`和棋 · ${state.result.reason}`:`${sideName(state.result.winner)}获胜 · ${state.result.reason}`;
   if(kind==='go9'&&state.phase==='scoring'){const score=games.go9.score(state);return`点击死子整块标记，再确认数子。黑 ${score.black}，白 ${score.white} + 贴 ${score.komi}；暂计${score.winner===1?'黑':'白'}领先 ${Math.abs(score.margin)} 点。`;}
   if(busy)return job==='prove'?'当前代码正在验证局面与防守分支……':job==='hint'?'正在为你寻找一个建议走法……':'电脑正在想下一步，你可以稍等或返回一步。';
-  if(mode==='puzzle'){const goal=currentProblem().goal;return kind==='go9'?goal.type==='live'?'黑先，一手做出两只独立真眼。提示和落子验证都由代码实时计算。':'黑先，一手提走目标白棋。提示和落子验证都由代码实时计算。':`${sideName(puzzle.player)}先行，${Math.ceil(goal.maxPlies/2)}步内将杀。请考虑对方的所有应对。`;}
+  if(mode==='puzzle'){const goal=currentProblem().goal;return kind==='go9'?`黑先，${Math.ceil(goal.maxPlies/2)}手内${goal.type==='live'?'使目标黑棋连通并形成两只真眼':'提走目标白棋'}。合法步均可推演。`:`${sideName(puzzle.player)}先行，${Math.ceil(goal.maxPlies/2)}步内将杀。合法步均可推演。`;}
   if((kind==='chess'||kind==='xiangqi')&&getGame(kind).inCheck(state))return`${sideName(state.turn)}被将军，必须先解除将军。`;
   if(state.turn!==session.player)return'轮到电脑了。点击“继续计算”开始。';
   return kind==='go9'?'轮到你落子。没有需要继续下的地方时，可以停一手。':kind==='gomoku'?'轮到你了。点击一个空交叉点落子。':'轮到你了，选择一枚棋子查看走法。';
@@ -100,15 +109,16 @@ function render(){
   const game=getGame(kind),guide=guides[kind],session=live(),state=displayState();
   document.querySelectorAll('[data-game]').forEach(button=>{const active=button.dataset.game===kind;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   $('game-name').textContent=mode==='puzzle'?`${kind==='go9'?'死活题':'残局'} ${puzzleIndex+1} / ${problems().length}`:game.name;$('game-subtitle').textContent=mode==='puzzle'?currentProblem().topic:guide.subtitle;
+  $('practice-feedback').hidden=mode!=='puzzle';$('practice-feedback').textContent=mode==='puzzle'?practiceFeedback:'';
   $('mode-tabs').hidden=!problems().length;$('puzzle-mode').textContent=kind==='go9'?'死活题':'残局练习';$('play-mode').setAttribute('aria-pressed',String(mode==='play'));$('puzzle-mode').setAttribute('aria-pressed',String(mode==='puzzle'));
-  $('opponent-name').textContent=mode==='puzzle'?'电脑 · 合法应对':`电脑 · ${session.difficulty==='easy'?'入门':'普通'}`;$('opponent-side').textContent=sideName(-session.player);$('player-name').textContent=`你 · ${sideName(session.player)}`;$('move-counter').textContent=`第 ${Math.floor(state.ply/2)+1} 回合`;$('thinking').hidden=!busy;
+  $('opponent-name').textContent=mode==='puzzle'?'电脑 · 合法应对':`电脑 · ${session.difficulty==='easy'?'入门':'普通'}`;$('opponent-side').textContent=sideName(-session.player);$('player-name').textContent=`你 · ${sideName(session.player)}`;$('move-counter').textContent=`第 ${Math.floor(state.ply/2)+1} 回合`;$('thinking').hidden=!busy;$('thinking').textContent=job==='prove'?'核查中…':'思考中…';
   const legal=selected<0?[]:game.legalMoves(state).filter(m=>m.from===selected).map(m=>m.to);
   renderBoard($('board'),game,state,{selected,legal,hint,flipped,onSquare,readOnly:busy||replay>=0||!!state.result||(state.turn!==session.player&&state.phase!=='scoring')});
   $('status').textContent=statusText(session,state);
   $('undo').disabled=session.snapshots.length===0;$('undo').textContent=mode==='puzzle'?'↶ 重新尝试':'↶ 悔棋一轮';
   $('hint').disabled=busy||replay>=0||!!state.result||state.turn!==session.player||state.phase==='scoring';
-  $('new-game').textContent=mode==='puzzle'?(state.result?'下一道残局':'换一道残局'):!busy&&!state.result&&state.turn!==session.player?'继续计算':'开始新局';
-  const scoring=kind==='go9'&&state.phase==='scoring';$('go-actions').hidden=kind!=='go9'||replay>=0||!!state.result;$('pass').hidden=scoring;$('pass').disabled=busy||state.turn!==session.player;$('resume').hidden=!scoring;$('finish-score').hidden=!scoring;
+  $('new-game').textContent=mode==='puzzle'?(state.result?'下一题':'换一题'):!busy&&!state.result&&state.turn!==session.player?'继续计算':'开始新局';
+  const scoring=kind==='go9'&&state.phase==='scoring';$('go-actions').hidden=kind!=='go9'||mode==='puzzle'||replay>=0||!!state.result;$('pass').hidden=scoring;$('pass').disabled=busy||state.turn!==session.player;$('resume').hidden=!scoring;$('finish-score').hidden=!scoring;
   const solvedHere=problems().filter(p=>completed.includes(p.id)).length;
   $('storage-status').textContent=mode==='puzzle'?`已完成 ${solvedHere} / ${problems().length} · 对弈进度仍保留`:controller().error||'本机自动保存 · 各棋种独立续局';$('storage-status').classList.toggle('error',mode==='play'&&!!controller().error);
   $('guide-title').textContent=mode==='puzzle'?currentProblem().title:guide.title;$('guide-copy').textContent=mode==='puzzle'?`题源：${currentProblem().source}。仅加载题面与目标，解法由当前代码计算；复杂局面可能在时限内无法证明。`:guide.copy;$('guide-tags').replaceChildren(...guide.tags.map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
@@ -118,7 +128,7 @@ function render(){
   session.moves.forEach((move,i)=>{const row=document.createElement('div');row.className='history-item'+(replay===i+1?' active':'');const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');const text=document.createElement('span');text.textContent=move.action==='resume'?'继续落子':game.describe(move);const side=document.createElement('small');side.textContent=sideName(session.snapshots[i].turn);row.append(number,text,side);history.append(row);});
   if(wasAtBottom)history.scrollTop=history.scrollHeight;
   const viewIndex=replay<0?session.moves.length:replay;$('replay-prev').disabled=busy||viewIndex===0;$('replay-next').disabled=busy||replay<0||viewIndex>=session.moves.length;$('replay-live').disabled=replay<0;$('replay-position').textContent=replay<0?'当前棋局':`第 ${replay} / ${session.moves.length} 步`;
-  $('puzzle-card-title').textContent=kind==='chess'?'从一步将杀开始':kind==='xiangqi'?'试一局公开古谱':kind==='go9'?'找出做活的要点':'慢一点，也没关系';$('puzzle-card-copy').textContent=problems().length?`${problems().length} 道${kind==='go9'?'基础死活题':'残局'}，已完成 ${solvedHere} 道。提示由代码实时求解。`:'先熟悉走法，再试试一次进攻和一次防守。';$('challenge-button').hidden=!problems().length;
+  $('puzzle-card-title').textContent=kind==='chess'?'从一步将杀开始':kind==='xiangqi'?'试一局公开古谱':kind==='go9'?'找出做活的要点':'慢一点，也没关系';$('puzzle-card-copy').textContent=problems().length?`${problems().length} ${kind==='go9'?'种不同棋形；平移、旋转不另计题量':'道残局'}，已完成 ${solvedHere} 道。提示由代码实时求解。`:'先熟悉走法，再试试一次进攻和一次防守。';$('challenge-button').hidden=!problems().length;$('challenge-button').firstChild.textContent=kind==='go9'?'试一道死活题 ':'试一道残局 ';
 }
 document.querySelectorAll('[data-game]').forEach(button=>button.onclick=()=>switchGame(button.dataset.game));
 $('flip').onclick=()=>{flipped=!flipped;render();};

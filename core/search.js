@@ -1,12 +1,13 @@
-import {getGame} from './registry.js?v=0.2.0';
-import {chooseGoMove} from './go-search.js?v=0.2.0';
+import {getGame} from './registry.js?v=0.3.0';
+import {chooseGoMove} from './go-search.js?v=0.3.0';
+import {chooseGoMcts} from './go-mcts.js?v=0.3.0';
 export function chooseMove(kind,state,options={}) {
   const game=getGame(kind),difficulty=options.difficulty||'normal';
   const started=Date.now(),budget=options.timeMs??(difficulty==='easy'?250:1000),deadline=started+budget;
   let nodes=0,completedDepth=0;
   const legal=game.legalMoves(state);
   if(state.result||game.outcome(state,legal)||!legal.length)return{move:null,nodes,depth:0,elapsedMs:Date.now()-started};
-  if(kind==='go9')return chooseGoMove(state,{...options,difficulty});
+  if(kind==='go9')return difficulty==='easy'?chooseGoMove(state,{...options,difficulty}):chooseGoMcts(state,options);
   const TIMEOUT=Symbol('search deadline');
   const maxNodes=options.maxNodes??(difficulty==='easy'?3500:24000);
   const maxDepth=options.depth??(difficulty==='easy'?2:kind==='gomoku'?4:4);

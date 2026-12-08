@@ -1,7 +1,7 @@
-import {getGame} from './registry.js?v=0.2.0';
-import {sameMove,result} from './common.js?v=0.2.0';
-import {go9} from './go.js?v=0.2.0';
-import {hasTwoEyes,rankMove} from './go-search.js?v=0.2.0';
+import {getGame} from './registry.js?v=0.3.0';
+import {sameMove,result} from './common.js?v=0.3.0';
+import {group} from './go.js?v=0.3.0';
+import {hasTwoEyes,rankMove} from './go-search.js?v=0.3.0';
 
 export function goalResult(kind,state,goal){
   if(kind!=='go9')return getGame(kind).outcome(state);
@@ -27,7 +27,9 @@ export function solveProblem(kind,state,goal,options={}){
     const key=game.key(s)+':'+depth+':'+history;
     if(cache.has(key))return cache.get(key);
     let moves=game.legalMoves(s);
-    const ranked=moves.map(move=>({move,rank:kind==='go9'?rankMove(s,move):game.order(s,move)+(game.inCheck(game.apply(s,move,false),-s.turn)?100000:0)}));
+    const focus=new Set(),scanned=new Set();
+    if(kind==='go9')for(const at of goal.target)if(s.board[at]&&!scanned.has(at)){const chain=group(s.board,at,9);chain.stones.forEach(i=>scanned.add(i));chain.liberties.forEach(i=>focus.add(i));}
+    const ranked=moves.map(move=>({move,rank:kind==='go9'?rankMove(s,move)+(focus.has(move.to)?10000:0):game.order(s,move)+(game.inCheck(game.apply(s,move,false),-s.turn)?100000:0)}));
     moves=ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.move);
     if(options.rootMove&&s===state)moves=moves.filter(m=>sameMove(m,options.rootMove));
     if(!moves.length)return{status:'refuted',line:[]};

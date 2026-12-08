@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#214d43">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23214d43'/%3E%3Ctext x='20' y='28' text-anchor='middle' fill='%23fffbed' font-size='26'%3E憩%3C/text%3E%3C/svg%3E">
   <title>小憩棋室 · 独立试玩</title>
-  <link rel="stylesheet" href="./styles.css?v=0.2.0">
+  <link rel="stylesheet" href="./styles.css?v=0.3.0">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="./" aria-label="小憩棋室首页"><span class="brand-mark" aria-hidden="true">憩</span><span>小憩棋室<small>一步一想，落子有光</small></span></a>
-    <span class="preview-badge"><i></i> 试玩 v0.2</span>
+    <span class="preview-badge"><i></i> 试玩 v0.3</span>
   </header>
   <main>
     <section class="intro"><p class="eyebrow">A LITTLE PAUSE, A GOOD MOVE</p><h1>下一步，慢慢想。</h1><p>和电脑下一盘，或从一道小残局开始。</p></section>
@@ -25,6 +25,7 @@
       <section class="board-card" aria-label="对局区域">
         <div class="board-heading"><div><p class="eyebrow" id="game-subtitle">CHESS / 01</p><h2 id="game-name">国际象棋</h2></div><div class="mode-tabs" id="mode-tabs"><button id="play-mode" aria-pressed="true">对弈</button><button id="puzzle-mode" aria-pressed="false">基础残局</button></div></div>
         <div class="opponent"><span class="avatar">弈</span><span id="opponent-name">电脑 · 普通</span><span class="side-label" id="opponent-side">黑方</span><span class="thinking" id="thinking" hidden>思考中<span>···</span></span></div>
+        <p id="practice-feedback" class="practice-feedback" role="status" aria-live="polite" hidden></p>
         <div class="board-wrap" id="board-wrap"><div id="board" role="group" aria-label="棋盘"></div></div>
         <div class="player-row"><span class="avatar human">你</span><span id="player-name">你 · 白方</span><span id="move-counter">第 1 回合</span><button id="flip" class="quiet-button" title="翻转棋盘">⇅ 翻转</button></div>
         <div class="status-box" role="status" aria-live="polite"><span class="status-dot"></span><p id="status">轮到你了，选择一枚棋子开始。</p></div>
@@ -44,6 +45,6 @@
   <dialog id="rules-dialog"><form method="dialog"><p class="eyebrow">BEFORE YOUR NEXT MOVE</p><h2 id="rules-title"></h2><div id="rules-copy" class="rules-copy"></div><div class="dialog-actions"><button class="primary">知道了</button></div></form></dialog>
   <dialog id="promotion-dialog"><form method="dialog"><p class="eyebrow">PROMOTION</p><h2>兵要升变为什么？</h2><div class="promotion-options"><button value="q">后</button><button value="r">车</button><button value="b">象</button><button value="n">马</button></div><button value="cancel" class="quiet-button">暂不落子</button></form></dialog>
   <noscript>需要启用 JavaScript 才能下棋。</noscript>
-  <script type="module" src="./app.js?v=0.2.0"></script>
+  <script type="module" src="./app.js?v=0.3.0"></script>
 </body>
 </html>
